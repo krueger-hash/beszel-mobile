@@ -83,3 +83,36 @@ A message the hub sends when an alert becomes active or resolves.
 **Push registration**:
 One phone's opt-in to receive notifications from one saved hub.
 _Avoid_: Subscription, device token
+
+### Showing data
+
+**Rings**:
+Three concentric rings for one system's CPU, memory and disk use, read outside in. Down, paused and pending systems show empty rings.
+_Avoid_: Gauges, donuts, activity rings
+
+**Ring card**:
+A system shown as a card with its rings, name and status words, two to a row.
+_Avoid_: Tile
+
+**Compact row**:
+A system shown as one short row with small rings, about ten to a screen.
+_Avoid_: List item, condensed view
+
+**Offending value**:
+A ring value that caused an active alert, shown on an amber fill.
+
+**Time range**:
+How far back a chart reaches from now: 1 minute, 1 hour, 12 hours, 24 hours, 1 week or 30 days.
+_Avoid_: Period, window, zoom
+
+**Gap**:
+A stretch of a time range with no records, such as while a system was down. Charts leave a hole there instead of joining across it.
+_Avoid_: Outage (unless the system was down), missing data point
+
+**Scrubbing**:
+Moving a finger along a chart to read the value and time at that point. Charts on one screen scrub together.
+_Avoid_: Hover, tooltip
+
+**Saved data**:
+Values from an earlier visit, shown while the hub cannot be reached, always marked with their age.
+_Avoid_: Cache, offline data, stale data (in UI text)

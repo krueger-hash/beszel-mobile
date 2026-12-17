@@ -9,6 +9,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { usePalette } from '@/theme/use-palette';
 
@@ -30,7 +32,7 @@ export default function RootLayout() {
 
   if (!ready) return null;
   return (
-    <>
+    <GestureHandlerRootView style={styles.root}>
       <StatusBar style="auto" />
       <Stack
         screenOptions={{
@@ -38,6 +40,8 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: palette.background },
         }}
       />
-    </>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({ root: { flex: 1 } });

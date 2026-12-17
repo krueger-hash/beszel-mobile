@@ -9,7 +9,14 @@ export interface Palette {
   cpu: string;
   memory: string;
   disk: string;
+  /** Unfilled part of each ring, a dim shade of the metric's colour. */
+  cpuTrack: string;
+  memoryTrack: string;
+  diskTrack: string;
+  /** Rings of a system that has no current values (down, paused, pending). */
   ringTrack: string;
+  /** Grid lines and axis rules in charts. */
+  chartGrid: string;
   down: string;
   downOutline: string;
   attention: string;
@@ -35,7 +42,11 @@ export const dark: Palette = {
   cpu: '#FF5A7A',
   memory: '#B6F24A',
   disk: '#45D6F5',
+  cpuTrack: '#4A1C27',
+  memoryTrack: '#33431A',
+  diskTrack: '#173F4B',
   ringTrack: '#2A2A30',
+  chartGrid: '#2A2A31',
   down: '#FF8A80',
   downOutline: '#E5484D',
   attention: '#FFB84D',
@@ -60,7 +71,11 @@ export const light: Palette = {
   cpu: '#DB2350',
   memory: '#3D7D00',
   disk: '#007A9C',
+  cpuTrack: '#F6CAD5',
+  memoryTrack: '#D2E3C2',
+  diskTrack: '#BFDDE7',
   ringTrack: '#E2E2E9',
+  chartGrid: '#E6E6EC',
   down: '#C4232B',
   downOutline: '#E5484D',
   attention: '#8F5200',

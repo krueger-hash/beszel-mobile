@@ -15,6 +15,10 @@ const paths = {
   play: 'M8 5.5v13l10-6.5z',
   search: 'M4.5 11a6.5 6.5 0 1 0 13 0 6.5 6.5 0 1 0-13 0M16 16l4 4',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  close: 'M6 6l12 12M18 6L6 18',
+  cloudOff:
+    'M3 3l18 18M8.5 8.6A5 5 0 0 0 7 18h10M20.5 16.4A4 4 0 0 0 17 10h-.8A6.5 6.5 0 0 0 10 5.3',
+  warning: 'M12 4l9 16H3zM12 10v4M12 17h.01',
 } as const;
 
 export type IconName = keyof typeof paths;
