@@ -1,0 +1,9 @@
+android
+ios
+dist
+.expo
+.serena
+tools
+bun.lock
+expo-env.d.ts
+*.md

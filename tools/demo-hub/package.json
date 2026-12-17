@@ -1,0 +1,14 @@
+{
+  "name": "beszel-demo-hub",
+  "private": true,
+  "type": "module",
+  "description": "Local Beszel hub with a fake agent and demo data for testing the app",
+  "scripts": {
+    "up": "bun src/cli.ts up",
+    "seed": "bun src/cli.ts seed",
+    "agent": "bun src/cli.ts agent",
+    "down": "bun src/cli.ts down",
+    "reset": "bun src/cli.ts reset",
+    "check": "bun src/check.ts"
+  }
+}

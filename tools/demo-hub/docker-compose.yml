@@ -1,0 +1,21 @@
+# Disposable Beszel hub for local app development. See README.md.
+name: beszel-demo
+services:
+  hub:
+    image: henrygd/beszel:0.21.2
+    container_name: beszel-demo-hub
+    ports:
+      # Loopback only: the credentials below are public. The Android emulator still gets in.
+      - "127.0.0.1:8090:8090"
+    environment:
+      # Public demo credentials. They create an admin user and a PocketBase superuser on first start.
+      USER_EMAIL: demo@example.com
+      USER_PASSWORD: demo-password
+      # Lets the fake agent dial in even though it does not run SSH.
+      DISABLE_SSH: "true"
+      APP_URL: http://localhost:8090
+    volumes:
+      - beszel_data:/beszel_data
+volumes:
+  beszel_data:
+    name: beszel-demo-data
