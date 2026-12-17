@@ -21,7 +21,6 @@
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
-    "pocketbase": "^0.29.0",
     "react": "19.3.0",
     "react-native": "0.88.2",
     "react-native-gesture-handler": "~3.3.0",
@@ -55,6 +54,7 @@
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
     "test": "jest",
+    "test:hub": "jest -c src/hub/integration/jest.config.js",
     "doctor": "expo-doctor",
     "check": "bun run typecheck && bun run lint && bun run format:check && bun run test",
     "apk": "bun tools/build-apk.ts"

@@ -36,6 +36,9 @@ _Avoid_: Online, synced
 **Data age**:
 How long ago the data on screen was last confirmed by the hub. Zero while live.
 
+**Polling**:
+The connection state in which the hub answers but live updates do not arrive, so the app reloads data on a schedule.
+
 ### System status
 
 **Up**:
