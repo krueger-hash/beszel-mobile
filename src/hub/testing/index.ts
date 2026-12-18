@@ -22,6 +22,7 @@ import { createHubStore } from '../store';
 import { containersDouble } from './containers';
 import { storageHealthDouble } from './storage-health';
 import { monitorsDouble } from './monitors';
+import { mockServicesExports } from './services';
 import type {
   ActionResult,
   AddressCheck,
@@ -223,6 +224,7 @@ export function mockHubModule() {
     monitors: monitorsDouble.api,
     MINIMUM_HUB_VERSION,
     ...mockAlertsExports(),
+    ...mockServicesExports(),
   };
 }
 
@@ -230,3 +232,11 @@ export { containersDouble, testContainer, testContainerInfo } from './containers
 export { alertsDouble, testAlert, testHistoryEntry, testQuietHours } from '../alerts/testing';
 export { storageHealthDouble, testDisk, testDiskAttribute, testPool } from './storage-health';
 export { monitorsDouble, testMonitor, testMonitorHistory } from './monitors';
+export {
+  servicesDouble,
+  testPackageUpdate,
+  testPackageUpdates,
+  testService,
+  testServiceDetails,
+  updatesDouble,
+} from './services';

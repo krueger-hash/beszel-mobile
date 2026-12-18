@@ -69,3 +69,11 @@ PocketBase uses server-sent events. React Native has no `EventSource`, and the P
 ## User settings
 
 `user_settings.settings` is one JSON value shared with the web dashboard. Re-read it right before writing and change only your own keys. Push registrations are entries in its `webhooks` list ([ADR 0001](adr/0001-push-without-a-relay.md)).
+
+## Services and package updates
+
+- `systems.info.sv` is `[total, failed]` systemd services, `pu` is `[total, security]` pending package updates (`security` missing when the package manager does not mark them), and `jl` is true when the agent can read the system journal.
+- `systemd_services` holds one row per service and system: `name`, `state` (0 active, 1 inactive, 2 failed, 3 activating, 4 deactivating, 5 reloading), `sub` (0 dead, 1 running, 2 exited, 3 failed, 4 unknown), `cpu` and `cpuPeak` in percent, `memory` and `memPeak` in bytes, and `updated` in ms since the epoch (a number, not a date). Rows of services that disappeared stay until a cleanup, so keep only rows within about 70 s of the newest `updated`, as the dashboard does. Agents report every 10 minutes.
+- `GET /api/beszel/systemd/info?system=&service=` answers `{ details }`, systemd's unit properties under their D-Bus names (`ActiveState`, `Result`, `FragmentPath`, `MemoryCurrent`, …). Times are microseconds since the epoch, 0 meaning never; `null` for a limit means unlimited. Unlike the container routes, these always exist; a JSON 404 means the service is not monitored on that system.
+- `GET /api/beszel/systemd/logs?system=&service=` answers `{ logs }`, the newest journal lines as text. It answers `""` both when there are none and when `info.jl` is false, so check `jl` to tell them apart.
+- `GET /api/beszel/package-updates?system=` answers the agent's last check: `{ manager, checkedAt (s since the epoch), securityKnown, packages: [{ name, current?, available, security? }] }`. The counts in `info.pu` come from the same check, so reload the list only when they change. zypper counts security updates (`pu[1]`) without marking packages, so `securityKnown` is false while the count is set. A 500 means the agent did not answer, such as one too old to list updates.

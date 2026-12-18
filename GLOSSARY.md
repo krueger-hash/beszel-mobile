@@ -70,6 +70,17 @@ _Avoid_: Zpool, volume, array
 **Pool health**:
 ZFS's word for the state of a storage pool or one of its devices: online, degraded, faulted, offline, unavailable, removed or suspended.
 
+**Service**:
+A systemd service on a Linux system, as its agent reports it about every 10 minutes. A **failed** service is one systemd marks as failed.
+_Avoid_: Unit, daemon
+
+**Service details**:
+What systemd says about a service right now, and its latest journal lines, which the hub fetches from the agent on request. Journal lines need an agent that can read the system journal.
+
+**Package update**:
+A newer version of an installed package that the system's package manager offers, found by the agent's own periodic check. A **security update** is one the package manager marks as fixing a security problem; not every package manager marks them.
+_Avoid_: Upgrade, patch
+
 **Live**:
 The app holds an open connection to the active hub and shows changes as they happen.
 _Avoid_: Online, synced

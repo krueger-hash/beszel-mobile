@@ -51,6 +51,9 @@ export default function RootLayout() {
           <Stack.Screen name="storage-pool/[id]" />
           <Stack.Screen name="monitors" />
           <Stack.Screen name="monitor/[id]" />
+          <Stack.Screen name="services/[systemId]/index" />
+          <Stack.Screen name="services/[systemId]/[name]" />
+          <Stack.Screen name="updates/[systemId]" />
           <Stack.Screen name="alerts/edit" />
           <Stack.Screen name="alerts/quiet-hours/index" />
           <Stack.Screen name="alerts/quiet-hours/[id]" />

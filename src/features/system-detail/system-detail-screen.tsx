@@ -11,6 +11,8 @@ import { StaleBanner } from '@/components/stale-banner';
 import { SystemMonitors } from '@/features/monitors';
 import { TimeRangePicker } from '@/components/time-range-picker';
 import { timeRanges, type TimeRange } from '@/components/time-range';
+import { ServicesSection } from '@/features/services';
+import { UpdatesSection } from '@/features/updates';
 import {
   history as hubHistory,
   hub,
@@ -212,6 +214,8 @@ export function SystemDetailScreen({ systemId, active = true, onBack }: SystemDe
         </AppText>
       )}
       <UsageRings system={system} />
+      <ServicesSection system={system} active={active} />
+      <UpdatesSection system={system} />
       <TimeRangePicker value={range} onChange={setRange} ranges={ranges} />
       <ChartsState
         range={range}
