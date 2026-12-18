@@ -138,6 +138,14 @@ it('points to a longer range when the 1 minute range cannot be live', async () =
   expect(screen.queryByLabelText('Loading chart')).toBeNull();
 });
 
+it('keeps the 1 minute range loading while the hub is still connecting', async () => {
+  writeRange('1m');
+  hubDouble.set({ connection: 'connecting' });
+  await show();
+  expect(screen.getAllByLabelText('Loading chart').length).toBeGreaterThan(0);
+  expect(screen.queryByText('The 1 minute range needs a live connection to the hub')).toBeNull();
+});
+
 it('does not call a system gone before this session has loaded the hub', async () => {
   hubDouble.set({ connection: 'connecting', systems: [testSystem({ id: 'other' })] });
   await show();

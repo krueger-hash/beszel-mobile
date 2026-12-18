@@ -217,7 +217,8 @@ export function SystemDetailScreen({ systemId, active = true, onBack }: SystemDe
         history={history}
         charts={charts}
         offline={offline.includes(status.connection)}
-        live={status.connection === 'live'}
+        // While connecting, the live feed is on its way: only polling and offline rule it out.
+        live={status.connection !== 'polling' && !offline.includes(status.connection)}
       />
     </View>
   );

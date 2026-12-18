@@ -6,7 +6,7 @@ import type { BatteryState, OperatingSystem, System, SystemStatus, UserRole } fr
 
 /** Fields requested for systems, as the web dashboard does. */
 export const SYSTEM_FIELDS = 'id,name,host,port,info,status';
-export const ALERT_FIELDS = 'id,name,system,triggered';
+export const ALERT_FIELDS = 'id,name,system,value,min,triggered';
 export const DETAILS_FIELDS = 'id,system,hostname,kernel,cores,threads,cpu,os,os_name';
 
 export interface SystemInfoRecord {
@@ -65,6 +65,10 @@ export interface AlertRecord {
   name?: string;
   system: string;
   triggered?: boolean;
+  /** Threshold in the alert's unit; 0 for alerts without one. */
+  value?: number;
+  /** Minutes the condition must hold; 0 for alerts that fire at once. */
+  min?: number;
 }
 
 export interface UserRecord {

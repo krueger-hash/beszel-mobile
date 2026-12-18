@@ -131,6 +131,10 @@ export class LiveSystems {
     return result;
   }
 
+  initialAlerts(): AlertRecord[] {
+    return [...this.alerts.values()];
+  }
+
   /** Applies a record the hub returned, for example after pausing. */
   applySystem(record: unknown): void {
     if (!isSystemRecord(record)) return;
@@ -267,10 +271,11 @@ export class LiveSystems {
       this.cacheDirty = true;
       this.scheduleCacheWrite();
     }
-    if (touched.size === 0) return;
-
     const state = this.opts.store.getState();
     if (state.activeHubId !== this.opts.hubId) return;
+    if (alertKeys.size > 0) this.opts.store.setState({ alerts: this.initialAlerts() });
+    if (touched.size === 0) return;
+
     const prev = state.systems;
     let next: Record<string, System> | null = null;
     for (const id of touched) {

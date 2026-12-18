@@ -12,7 +12,7 @@ import type {
   TransportResponse,
 } from '../transport';
 
-interface FakeUser {
+export interface FakeUser {
   id: string;
   email: string;
   password: string;
@@ -61,6 +61,12 @@ export class FakeHub {
   details = new Map<string, SystemDetailsRecord>();
   /** Fixed answers by "METHOD path", for proxies and odd hubs. */
   readonly overrides = new Map<string, TransportResponse>();
+  /** Extra routes for signed-in requests, tried before the built-in ones; null passes on. */
+  readonly routes: ((
+    req: TransportRequest,
+    line: string,
+    user: FakeUser,
+  ) => TransportResponse | null)[] = [];
   readonly users = new Map<string, FakeUser>();
   readonly tokens = new Map<string, string>(); // token -> user id
   readonly otps = new Map<string, { email: string; code: string }>();
@@ -211,6 +217,10 @@ export class FakeHub {
       return user ? this.issue(user) : pbError(401, 'The request requires valid token.');
     }
     if (!user) return pbError(401, 'The request requires valid record authorization.');
+    for (const extra of this.routes) {
+      const res = extra(req, line, user);
+      if (res) return res;
+    }
 
     if (line === 'GET /api/beszel/info') {
       return json(200, this.version === null ? {} : { key: 'ssh-ed25519 AAAA', v: this.version });

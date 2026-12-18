@@ -47,6 +47,9 @@ export default function RootLayout() {
           {/* Guarded so that a deep link needs a saved hub. */}
           <Stack.Screen name="system/[id]" />
           <Stack.Screen name="container/[id]" />
+          <Stack.Screen name="alerts/edit" />
+          <Stack.Screen name="alerts/quiet-hours/index" />
+          <Stack.Screen name="alerts/quiet-hours/[id]" />
           {/* Development only. Guarded so that a first run cannot open on it instead of sign-in. */}
           <Stack.Screen name="gallery" />
         </Stack.Protected>

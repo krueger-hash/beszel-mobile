@@ -75,6 +75,10 @@ _Avoid_: Warning, unhealthy, degraded
 A rule, owned by one user, that watches one metric or the status of one system.
 _Avoid_: Notification, alarm
 
+**Alert kind**:
+What an alert watches, such as Status, CPU usage or Temperature, with its own threshold, unit and duration limits. The hub calls it the alert's name.
+_Avoid_: Alert type, rule type
+
 **Active alert**:
 An alert whose condition is met right now.
 _Avoid_: Triggered alert, incident

@@ -14,6 +14,7 @@
  * ```
  */
 import { MINIMUM_HUB_VERSION } from '../address';
+import { mockAlertsExports } from '../alerts/testing';
 import type { Hub } from '../hub';
 import { createHubHooks } from '../hooks';
 import { orderSystemIds } from '../live-systems';
@@ -136,6 +137,7 @@ export function createHubDouble(now: () => number = () => Date.now()): HubDouble
     dataTime: null,
     systems: {},
     systemIds: [],
+    alerts: [],
   });
   const initial = store.getState();
 
@@ -212,7 +214,13 @@ export const hubDouble = createHubDouble();
 
 /** The `@/hub` module, with the shared double as `hub`. */
 export function mockHubModule() {
-  return { hub: hubDouble.hub, containers: containersDouble.api, MINIMUM_HUB_VERSION };
+  return {
+    hub: hubDouble.hub,
+    containers: containersDouble.api,
+    MINIMUM_HUB_VERSION,
+    ...mockAlertsExports(),
+  };
 }
 
 export { containersDouble, testContainer, testContainerInfo } from './containers';
+export { alertsDouble, testAlert, testHistoryEntry, testQuietHours } from '../alerts/testing';

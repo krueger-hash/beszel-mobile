@@ -256,6 +256,7 @@ export class HubSession {
     this.dropped = new Set();
     if (this.droppedRetry) clearTimeout(this.droppedRetry);
     this.droppedRetry = null;
+    this.droppedAttempts = 0;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
     if (this.healthyTimer) clearTimeout(this.healthyTimer);
@@ -670,7 +671,7 @@ export class HubSession {
 export async function listAll<T>(
   ctx: Pick<FeedContext, 'request'>,
   collection: string,
-  query: { fields?: string; sort?: string; filter?: string },
+  query: { fields?: string; sort?: string; filter?: string; expand?: string },
 ): Promise<RequestResult<T[]>> {
   const perPage = 500;
   const items: T[] = [];

@@ -107,6 +107,7 @@ export function createHub(deps: HubDeps): HubCore {
     dataTime: null,
     systems: {},
     systemIds: [],
+    alerts: [],
   });
   const feeds = new Set<Feed>();
   let live: LiveSystems | null = null;
@@ -182,7 +183,13 @@ export function createHub(deps: HubDeps): HubCore {
     store.setState({ activeHubId: hub?.id ?? null });
     persistHubs();
     if (!hub) {
-      store.setState({ connection: 'none', dataTime: null, systems: {}, systemIds: [] });
+      store.setState({
+        connection: 'none',
+        dataTime: null,
+        systems: {},
+        systemIds: [],
+        alerts: [],
+      });
       return;
     }
     const cached = readCachedSystems(storage, hub.id);
@@ -203,6 +210,7 @@ export function createHub(deps: HubDeps): HubCore {
     store.setState({
       systems,
       systemIds: orderSystemIds(systems),
+      alerts: live.initialAlerts(),
       dataTime: cached?.savedAt ?? null,
       connection,
     });
