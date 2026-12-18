@@ -38,6 +38,11 @@ export interface FeedTopic {
   /** PocketBase topic, such as `systems/*` or `rt_metrics`. */
   topic: string;
   query?: Record<string, string>;
+  /**
+   * The hub may refuse it, as `rt_metrics` for a system it is still adding. A refused request
+   * is then sent again without droppable topics, which are retried later on their own.
+   */
+  droppable?: boolean;
   onEvent(event: RecordEvent): void;
 }
 
@@ -141,6 +146,10 @@ export class HubSession {
   private readonly refusals = new Map<Feed, number>();
   private held = new Map<Feed, HeldEvent[]>();
   private sentSubscriptions = '';
+  /** Droppable topics left out after the hub refused them, and when to try them again. */
+  private dropped = new Set<string>();
+  private droppedRetry: ReturnType<typeof setTimeout> | null = null;
+  private droppedAttempts = 0;
   /** Serialises subscription requests so the last one sent is the newest. */
   private subscribing: Promise<unknown> = Promise.resolve();
   /** The running load loop, if any. */
@@ -244,6 +253,9 @@ export class HubSession {
     this.held = new Map();
     this.settling = null;
     this.sentSubscriptions = '';
+    this.dropped = new Set();
+    if (this.droppedRetry) clearTimeout(this.droppedRetry);
+    this.droppedRetry = null;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     this.retryTimer = null;
     if (this.healthyTimer) clearTimeout(this.healthyTimer);
@@ -503,10 +515,15 @@ export class HubSession {
     const clientId = this.link?.clientId;
     if (!clientId || !this.isCurrent(gen)) return false;
     const keys = new Set<string>();
+    const droppable = new Set<string>();
     for (const feed of this.feeds) {
-      for (const topic of feed.topics ?? []) keys.add(subscriptionKey(topic.topic, topic.query));
+      for (const topic of feed.topics ?? []) {
+        const key = subscriptionKey(topic.topic, topic.query);
+        keys.add(key);
+        if (topic.droppable) droppable.add(key);
+      }
     }
-    const subscriptions = [...keys].sort();
+    const subscriptions = [...keys].filter((k) => !this.dropped.has(k)).sort();
     const signature = `${clientId}|${subscriptions.join('|')}`;
     if (signature === this.sentSubscriptions) return true;
     const result = await this.send(
@@ -514,7 +531,22 @@ export class HubSession {
       () => this.isCurrent(gen),
       this.abort.signal,
     );
-    if (result.ok && this.isCurrent(gen)) this.sentSubscriptions = signature;
+    if (result.ok && this.isCurrent(gen)) {
+      this.sentSubscriptions = signature;
+      if (subscriptions.some((k) => droppable.has(k))) this.droppedAttempts = 0;
+    }
+    const refused = !result.ok && (result.problem === 'notFound' || result.problem === 'forbidden');
+    const toDrop = subscriptions.filter((k) => droppable.has(k));
+    if (refused && toDrop.length > 0 && this.isCurrent(gen)) {
+      // Keep the connection for the other topics; try the droppable ones again later.
+      for (const key of toDrop) this.dropped.add(key);
+      this.droppedRetry ??= setTimeout(() => {
+        this.droppedRetry = null;
+        this.dropped = new Set();
+        if (this.isCurrent(gen)) void this.subscribe(gen);
+      }, retryDelay(++this.droppedAttempts));
+      return this.sendSubscriptions(gen);
+    }
     return result.ok;
   }
 

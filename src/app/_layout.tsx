@@ -44,7 +44,7 @@ export default function RootLayout() {
         }}>
         <Stack.Protected guard={hasHubs}>
           <Stack.Screen name="(tabs)" />
-          {/* Built in its own branch; guarded here so a deep link needs a saved hub. */}
+          {/* Guarded so that a deep link needs a saved hub. */}
           <Stack.Screen name="system/[id]" />
           {/* Development only. Guarded so that a first run cannot open on it instead of sign-in. */}
           <Stack.Screen name="gallery" />

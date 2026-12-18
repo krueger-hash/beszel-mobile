@@ -116,6 +116,8 @@ const lineWidth = 2;
 /** Labels grow with the system font size up to 200 %; the axes make room and show fewer ticks. */
 const maxLabelScale = 2;
 const labelSize = 11;
+/** A late evening in a long month: as wide as an x axis label gets. */
+const widestTickSample = new Date(2000, 11, 28, 22, 58, 58).getTime();
 
 /**
  * Stand-in for "now" as the end of the time axis when neither the chart nor its group sets one:
@@ -145,8 +147,9 @@ function Chart(props: InternalProps) {
 
   const xAxisHeight = showXAxis ? Math.ceil(labelSize * 1.4 * labelScale) + 6 : 0;
   const plotBottom = Math.max(plotTop + 20, height - xAxisHeight - lineWidth);
-  // Widest x label, from its character count: "09:03:15", "12 Mar" or "09:20".
-  const tickChars = range === '1m' ? 8 : range === '1w' || range === '30d' ? 6 : 5;
+  // Widest x label, from the character count of a wide sample in the phone's own clock style:
+  // "22:58:58" or "10:58:58 PM", "28 Dec", "22:58" or "10:58 PM".
+  const tickChars = formatTimeTick(widestTickSample, range).length;
   const tickLabelWidth = tickChars * labelSize * 0.62 * labelScale + 8;
   const hasData = useMemo(() => {
     const values = series.map((s) => s.values);
@@ -271,7 +274,11 @@ function Chart(props: InternalProps) {
               color="textMuted"
               maxFontSizeMultiplier={maxLabelScale}
               numberOfLines={1}
-              style={[styles.yLabel, { top: scaleY(model, tick) + 2 }]}>
+              style={[
+                styles.yLabel,
+                // A see-through plate in the card's colour keeps the label readable over the data.
+                { top: scaleY(model, tick) + 2, backgroundColor: palette.card + 'B8' },
+              ]}>
               {text}
             </AppText>
           ))}
@@ -575,7 +582,14 @@ function ReadoutLine({
 }
 
 const styles = StyleSheet.create({
-  yLabel: { position: 'absolute', left: 0, fontSize: labelSize },
+  yLabel: {
+    position: 'absolute',
+    left: 0,
+    fontSize: labelSize,
+    paddingRight: 4,
+    borderRadius: 4,
+    overflow: 'hidden',
+  },
   xAxis: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   xLabel: { position: 'absolute', bottom: 0, fontSize: labelSize, textAlign: 'center' },
   empty: { alignItems: 'center', justifyContent: 'center', padding: 8 },

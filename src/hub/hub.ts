@@ -93,6 +93,7 @@ export interface HubCore extends Hub {
   getState(): HubState;
   /** Called after every store commit. */
   subscribe(listener: (state: HubState) => void): () => void;
+  readonly storage: KeyValueStore;
 }
 
 export function createHub(deps: HubDeps): HubCore {
@@ -375,6 +376,7 @@ export function createHub(deps: HubDeps): HubCore {
 
     getState: () => store.getState(),
     subscribe: (listener) => store.subscribe(listener),
+    storage,
 
     ...createHubHooks(store, deps.now),
   };

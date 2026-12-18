@@ -14,7 +14,18 @@ import type { Hub } from './hub';
 import { hubCore } from './instance';
 
 export const hub: Hub = hubCore;
+export { history } from './history-instance';
 
 export type { Hub, SignInInput } from './hub';
 export { MINIMUM_HUB_VERSION } from './address';
 export type * from './types';
+export type { History, HistoryStatus, SystemHistory, WatchOptions } from './history';
+export type {
+  ContainerPoint,
+  ContainerUsage,
+  CpuStates,
+  ExtraDiskPoint,
+  GpuPoint,
+  HistoryRange,
+  StatsPoint,
+} from './history-records';

@@ -110,3 +110,12 @@ export const touchTarget = 44;
 
 /** The floating bar's height and its gap to the safe area. Screens pad their content by the sum. */
 export const floatingBar = { height: 66, inset: 16, gap: 12 } as const;
+
+/**
+ * Colours for chart series that are not CPU, memory or disk, such as sensors or containers, in
+ * order of use. None resembles a ring colour, which keep their meaning.
+ */
+export const seriesColors = {
+  dark: ['#B18CFF', '#FF9F43', '#5B8CFF', '#F5D547', '#FF7EDB', '#4ADE9A', '#C9A27A', '#9AA4FF'],
+  light: ['#6D3FD1', '#B85C00', '#2F5BD3', '#8A6D00', '#B3268F', '#0E8A57', '#7A5A35', '#4B55C9'],
+} as const;
