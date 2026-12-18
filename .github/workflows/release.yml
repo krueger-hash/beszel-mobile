@@ -1,0 +1,143 @@
+name: Release
+
+# A tag `v<version>` builds the Android APK, signs it with the owner's key and publishes
+# it as a pre-release. Run by hand on a branch, it only builds: signing needs a version tag.
+#
+# The key never meets the build. `build` runs code from every dependency and holds no
+# secret; `sign` gets the key on a fresh runner that runs none of that code. The key
+# lives in the `release` environment, which GitHub opens only to `v*` tags.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions: {}
+
+# Names the shell so a failure anywhere in a pipe fails the step.
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  BUILD_TOOLS: 37.0.0
+
+jobs:
+  build:
+    name: Build APK
+    # The native build runs out of memory on the 2-core runner the other jobs use.
+    runs-on: ubicloud-standard-4
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.11
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Tag matches the app version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(bun -e 'console.log(require("./app.json").expo.version)')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match app.json version $version"
+            exit 1
+          fi
+
+      - name: Version code follows the version
+        run: |
+          bun -e '
+            const { version, android } = require("./app.json").expo;
+            const [major, minor, patch] = version.split(".").map(Number);
+            const expected = major * 10000 + minor * 100 + patch;
+            if (android.versionCode !== expected) {
+              console.error(`::error::android.versionCode must be ${expected} for version ${version}`);
+              process.exit(1);
+            }'
+
+      - run: bun install --frozen-lockfile
+      - name: Build
+        run: bun run apk arm64-v8a
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: debug-signed-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  sign:
+    name: Sign and publish
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubicloud-standard-2
+    timeout-minutes: 15
+    environment: release
+    permissions:
+      contents: write
+    env:
+      KEY_ALIAS: beszel-mobile
+      # The owner's certificate. An APK signed with any other key cannot update the app.
+      KEY_CERTIFICATE: b5db912c80f72ea6bdaa2fdad50bafd11dafee63378a7c29f3f623954eda5cc8
+      APK: beszel-mobile-${{ github.ref_name }}.apk
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: debug-signed-apk
+
+      - name: Sign
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::The release environment needs ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD"
+            exit 1
+          fi
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          if [ ! -x "$tools/apksigner" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;$BUILD_TOOLS" > /dev/null
+          fi
+          keystore="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          # Signing again replaces the debug signature the generated project applies.
+          "$tools/apksigner" sign \
+            --ks "$keystore" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEYSTORE_PASSWORD \
+            --out "$APK" app-release.apk
+          certificate=$("$tools/apksigner" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | sort -u)
+          if [ "$certificate" != "$KEY_CERTIFICATE" ]; then
+            echo "::error::Signed with certificate $certificate, expected $KEY_CERTIFICATE"
+            exit 1
+          fi
+          # Native libraries must stay aligned for phones with 16 KB memory pages.
+          "$tools/zipalign" -c -P 16 4 "$APK"
+          sha256sum "$APK" > "$APK.sha256"
+
+      - name: Publish the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # In steps, so a run that failed half way can be run again.
+          if ! found=$(gh release view "$GITHUB_REF_NAME" 2>&1 > /dev/null); then
+            # Any other failure must stop here: a second draft for the same tag would follow.
+            if [ "$found" != "release not found" ]; then
+              echo "::error::$found"
+              exit 1
+            fi
+            gh release create "$GITHUB_REF_NAME" --draft --prerelease --verify-tag \
+              --title "$GITHUB_REF_NAME" --generate-notes
+          fi
+          gh release upload "$GITHUB_REF_NAME" "$APK" "$APK.sha256" --clobber
+          gh release edit "$GITHUB_REF_NAME" --draft=false

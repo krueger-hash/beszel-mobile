@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "io.github.kruegerhash.beszelmobile",
+      "versionCode": 100,
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/images/adaptive-foreground.png",

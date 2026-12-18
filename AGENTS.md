@@ -41,7 +41,7 @@ A React Native client for [Beszel](https://github.com/henrygd/beszel) hubs. Andr
 
 Leave these to the user: repo visibility, releases, store listings, signing keys, and anything that costs money.
 
-CI jobs run on `ubicloud-standard-2`.
+CI jobs run on `ubicloud-standard-2`. Only the APK build in the release workflow uses `ubicloud-standard-4`, because it needs the memory.
 
 ## Delegating
 
