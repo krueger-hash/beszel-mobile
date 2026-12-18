@@ -119,3 +119,74 @@ it('still drops the connection when the hub refuses topics that are not droppabl
   await settle();
   expect(home.openStreams()).toHaveLength(0);
 });
+
+it('replays only the events that arrived after a feed began to load', async () => {
+  const network = new FakeNetwork();
+  const home = network.addHub(HOME);
+  home.addUser({ email: 'me@example.com', password: 'secret' });
+  const hub = createHub({
+    transport: network,
+    storage: new MemoryStorage(),
+    secrets: new MemorySecrets(),
+    appState: new FakeAppState('active'),
+    scheduleFrame: (callback) => {
+      const timer = setTimeout(callback, 16);
+      return () => clearTimeout(timer);
+    },
+    now: () => Date.now(),
+    createId: () => 'h1',
+  });
+  hub.start();
+  await hub.signIn({ address: HOME, email: 'me@example.com', password: 'secret' });
+  await settle();
+  home.connectStreams();
+  await settle();
+
+  // A slow feed keeps the session busy, so the feed under test waits its turn while
+  // their shared topic is already subscribed.
+  let finishSlow = () => {};
+  hub.attach({
+    name: 'slow',
+    load: () => new Promise((resolve) => (finishSlow = () => resolve({ ok: true }))),
+    topics: [{ topic: 'things/*', onEvent: () => {} }],
+  });
+  await settle();
+
+  const applied: string[] = [];
+  let finishLoad = () => {};
+  let loads = 0;
+  hub.attach({
+    name: 'things',
+    load: () => {
+      loads += 1;
+      return new Promise((resolve) => {
+        finishLoad = () => {
+          applied.push('full answer');
+          resolve({ ok: true });
+        };
+      });
+    },
+    topics: [
+      {
+        topic: 'things/*',
+        onEvent: (event) => applied.push((event.record as { state: string }).state),
+      },
+    ],
+  });
+  await settle();
+  expect(loads).toBe(0);
+
+  // Older than the full answer: the answer already contains it.
+  home.emit('things', 'update', { id: 't1', state: 'before the request' });
+  finishSlow();
+  await settle();
+  expect(loads).toBe(1);
+
+  // Newer than the request: the answer may miss it, so it is applied afterwards.
+  home.emit('things', 'update', { id: 't1', state: 'during the request' });
+  finishLoad();
+  await settle();
+  home.emit('things', 'update', { id: 't1', state: 'after the answer' });
+
+  expect(applied).toEqual(['full answer', 'during the request', 'after the answer']);
+});

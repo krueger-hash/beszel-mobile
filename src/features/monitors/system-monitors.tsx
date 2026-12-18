@@ -42,7 +42,7 @@ export function SystemMonitors({ systemId, active = true }: SystemMonitorsProps)
       : null;
   return (
     <View style={styles.section}>
-      <AppText variant="title" accessibilityRole="header">
+      <AppText variant="headline" accessibilityRole="header">
         {text.sectionTitle}
       </AppText>
       {problem ? (

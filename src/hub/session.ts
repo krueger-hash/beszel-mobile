@@ -59,8 +59,9 @@ export type LoadResult = { ok: true } | { ok: false; problem: ActionProblem };
 export interface Feed {
   name: string;
   /**
-   * Fetches everything once. Events of its topics are held until it finishes. At most
-   * one load of a feed runs at a time.
+   * Fetches everything once. Events that arrive while it runs are applied after it
+   * finishes; earlier ones are already part of its answer. At most one load of a feed
+   * runs at a time.
    */
   load(ctx: FeedContext): Promise<LoadResult>;
   topics?: readonly FeedTopic[];
@@ -451,6 +452,9 @@ export class HubSession {
   private async load(feed: Feed, gen: number): Promise<LoadResult> {
     const epoch = this.streamEpoch;
     this.loading.add(feed);
+    // Events from before the request are already part of its answer: replaying them
+    // afterwards would put an older state over a newer one.
+    this.held.delete(feed);
     let result: LoadResult;
     try {
       result = await feed.load(this.context(gen));
