@@ -18,6 +18,8 @@ export interface HubHooks {
   useDataAge(tickMs?: number): number | null;
   /** System ids: down first, then needing attention, then the rest, each by name. */
   useSystemIds(): readonly string[];
+  /** Name of every system by id, for search. Re-renders only when a name changes. */
+  useSystemNames(): Readonly<Record<string, string>>;
   useSystem(systemId: string): System | undefined;
   /** Selects part of one system; re-renders only when that part changes (shallowly). */
   useSystem<T>(systemId: string, select: (system: System | undefined) => T): T;
@@ -49,6 +51,12 @@ export function createHubHooks(store: HubStore, now: () => number): HubHooks {
       return Math.max(0, now() - dataTime);
     },
     useSystemIds: () => useStore(store, (s) => s.systemIds),
+    useSystemNames: () =>
+      useHubState((s) => {
+        const names: Record<string, string> = {};
+        for (const id of s.systemIds) names[id] = s.systems[id]?.name ?? '';
+        return names;
+      }),
     useSystem: (<T>(systemId: string, select?: (system: System | undefined) => T) =>
       useHubState((s) =>
         select ? select(s.systems[systemId]) : s.systems[systemId],

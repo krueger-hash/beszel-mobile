@@ -30,6 +30,8 @@ export interface Palette {
   barBorder: string;
   barActive: string;
   barText: string;
+  /** Dims the screen behind a sheet or menu. */
+  backdrop: string;
 }
 
 export const dark: Palette = {
@@ -59,6 +61,7 @@ export const dark: Palette = {
   barBorder: 'rgba(255, 255, 255, 0.14)',
   barActive: 'rgba(255, 255, 255, 0.16)',
   barText: '#D6D6DE',
+  backdrop: 'rgba(0, 0, 0, 0.6)',
 };
 
 export const light: Palette = {
@@ -88,6 +91,7 @@ export const light: Palette = {
   barBorder: 'rgba(20, 20, 30, 0.10)',
   barActive: 'rgba(20, 20, 40, 0.09)',
   barText: '#4A4A55',
+  backdrop: 'rgba(20, 20, 30, 0.4)',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 } as const;

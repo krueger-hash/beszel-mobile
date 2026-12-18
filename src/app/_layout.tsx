@@ -12,12 +12,15 @@ import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { StatusBarScrim } from '@/components/status-bar-scrim';
+import { hub } from '@/hub';
 import { usePalette } from '@/theme/use-palette';
 
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const palette = usePalette();
+  const hasHubs = hub.useSavedHubs().length > 0;
   const [loaded, error] = useFonts({
     Rubik_400Regular,
     Rubik_500Medium,
@@ -26,20 +29,31 @@ export default function RootLayout() {
   });
   const ready = loaded || error !== null;
 
-  useEffect(() => {
-    if (ready) void SplashScreen.hideAsync();
-  }, [ready]);
+  useEffect(() => hub.start(), []);
 
   if (!ready) return null;
+  // Saved hubs and their systems are read synchronously when the hub module loads, so the
+  // first screen draws saved data in its first layout; the splash stays up until then.
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <GestureHandlerRootView style={styles.root} onLayout={() => void SplashScreen.hideAsync()}>
       <StatusBar style="auto" />
       <Stack
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: palette.background },
-        }}
-      />
+        }}>
+        <Stack.Protected guard={hasHubs}>
+          <Stack.Screen name="(tabs)" />
+          {/* Built in its own branch; guarded here so a deep link needs a saved hub. */}
+          <Stack.Screen name="system/[id]" />
+          {/* Development only. Guarded so that a first run cannot open on it instead of sign-in. */}
+          <Stack.Screen name="gallery" />
+        </Stack.Protected>
+        {/* First run, with no saved hub, lands here: it is the first screen not guarded. */}
+        <Stack.Screen name="sign-in" />
+      </Stack>
+      {/* One strip for every screen, so nothing scrolls under the status bar unreadably. */}
+      <StatusBarScrim />
     </GestureHandlerRootView>
   );
 }

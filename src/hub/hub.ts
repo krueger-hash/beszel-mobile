@@ -53,6 +53,12 @@ export interface SignInInput {
    * `insecure`, so the UI can warn and ask before trying again with it set.
    */
   allowInsecure?: boolean;
+  /**
+   * The id of a saved hub this sign-in renews. If the sign-in ends on another saved hub,
+   * such as another user on the same address, the replaced one is removed, so an expired
+   * hub never stays behind. Carried through the code step in the challenge.
+   */
+  replaces?: string;
 }
 
 export interface Hub extends HubHooks {
@@ -217,7 +223,16 @@ export function createHub(deps: HubDeps): HubCore {
     }
   };
 
-  const completeSignIn = async (url: string, outcome: auth.AuthOutcome): Promise<SignInResult> => {
+  const completeSignIn = async (
+    url: string,
+    outcome: auth.AuthOutcome,
+    replaces: string | undefined,
+  ): Promise<SignInResult> => {
+    if (outcome.status === 'codeRequired') {
+      return replaces
+        ? { status: 'codeRequired', challenge: { ...outcome.challenge, replaces } }
+        : outcome;
+    }
     if (outcome.status !== 'signedIn') return outcome;
     const { token, user, version } = outcome;
     const existing = store.getState().hubs.find((h) => h.url === url && h.userId === user.id);
@@ -244,6 +259,7 @@ export function createHub(deps: HubDeps): HubCore {
       return { status: 'failed', problem: 'cancelled' };
     }
     activate(hub.id);
+    if (replaces && replaces !== hub.id) await core.removeHub(replaces);
     return { status: 'signedIn', hub };
   };
 
@@ -287,7 +303,7 @@ export function createHub(deps: HubDeps): HubCore {
 
     checkAddress: (input) => checkAddress(transport, input),
 
-    async signIn({ address, email, password, allowInsecure = false }) {
+    async signIn({ address, email, password, allowInsecure = false, replaces }) {
       const check = await checkAddress(transport, address);
       if (!check.ok) {
         const problem = check.problem === 'invalid' ? 'invalidAddress' : check.problem;
@@ -302,12 +318,12 @@ export function createHub(deps: HubDeps): HubCore {
         return { status: 'failed', problem: 'insecure', url: check.url };
       }
       const outcome = await auth.signInWithPassword(transport, check.url, email.trim(), password);
-      return completeSignIn(check.url, outcome);
+      return completeSignIn(check.url, outcome, replaces);
     },
 
     async submitCode(challenge, code) {
       const outcome = await auth.signInWithCode(transport, challenge, code);
-      return completeSignIn(challenge.url, outcome);
+      return completeSignIn(challenge.url, outcome, challenge.replaces);
     },
 
     resendCode: (challenge) => auth.resendCode(transport, challenge),

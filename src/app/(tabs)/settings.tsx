@@ -1,10 +1,11 @@
-import { AppText } from '@/components/app-text';
-import { Screen } from '@/components/screen';
+import { router } from 'expo-router';
 
-export default function SettingsScreen() {
-  return (
-    <Screen title="Settings">
-      <AppText color="textMuted">Saved hubs, notifications and quiet hours will live here.</AppText>
-    </Screen>
-  );
+import { SettingsScreen } from '@/features/settings/settings-screen';
+
+const addHub = () => router.push('/sign-in');
+const signInAgain = (hubId: string) =>
+  router.push({ pathname: '/sign-in', params: { hub: hubId } });
+
+export default function SettingsRoute() {
+  return <SettingsScreen addHub={addHub} signInAgain={signInAgain} />;
 }

@@ -150,6 +150,8 @@ export interface CodeChallenge {
   readonly email: string;
   readonly mfaId: string;
   readonly otpId: string;
+  /** The saved hub this sign-in renews, from `SignInInput.replaces`. */
+  readonly replaces?: string;
 }
 
 export type SignInResult =

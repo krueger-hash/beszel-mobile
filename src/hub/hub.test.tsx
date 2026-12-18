@@ -248,6 +248,55 @@ describe('signing in', () => {
     for (const value of storage.data.values()) expect(value).not.toMatch(/token\d/);
   });
 
+  it('removes the saved hub a sign-in replaces when it ends on another user', async () => {
+    const { hub, secrets } = setup();
+    const first = await hub.signIn({ address: HOME, email: 'me@example.com', password: 'secret' });
+    if (first.status !== 'signedIn') throw new Error('sign-in failed');
+    const other = await hub.signIn({
+      address: HOME,
+      email: 'viewer@example.com',
+      password: 'secret',
+      replaces: first.hub.id,
+    });
+    if (other.status !== 'signedIn') throw new Error('sign-in failed');
+    expect(hub.getState().hubs.map((h) => h.id)).toEqual([other.hub.id]);
+    expect(hub.getState().activeHubId).toBe(other.hub.id);
+    expect(secrets.data.has(`hub.${first.hub.id}.token`)).toBe(false);
+  });
+
+  it('keeps the saved hub a sign-in renews for the same user', async () => {
+    const { hub } = setup();
+    const first = await hub.signIn({ address: HOME, email: 'me@example.com', password: 'secret' });
+    if (first.status !== 'signedIn') throw new Error('sign-in failed');
+    const again = await hub.signIn({
+      address: HOME,
+      email: 'me@example.com',
+      password: 'secret',
+      replaces: first.hub.id,
+    });
+    expect(again).toMatchObject({ status: 'signedIn', hub: { id: first.hub.id } });
+    expect(hub.getState().hubs).toHaveLength(1);
+  });
+
+  it('carries the replaced hub through the code step', async () => {
+    const { hub, home } = setup();
+    home.addUser({ email: 'mfa@example.com', password: 'secret', mfa: true });
+    const first = await hub.signIn({ address: HOME, email: 'me@example.com', password: 'secret' });
+    if (first.status !== 'signedIn') throw new Error('sign-in failed');
+    const step = await hub.signIn({
+      address: HOME,
+      email: 'mfa@example.com',
+      password: 'secret',
+      replaces: first.hub.id,
+    });
+    if (step.status !== 'codeRequired') throw new Error('expected a code step');
+    const resent = await hub.resendCode(step.challenge);
+    if (!resent.ok) throw new Error('resend failed');
+    const done = await hub.submitCode(resent.challenge, '123456');
+    if (done.status !== 'signedIn') throw new Error('code failed');
+    expect(hub.getState().hubs.map((h) => h.id)).toEqual([done.hub.id]);
+  });
+
   it('refuses a hub that turns out too old once signed in', async () => {
     const { hub, home } = setup();
     home.publicVersion = false;

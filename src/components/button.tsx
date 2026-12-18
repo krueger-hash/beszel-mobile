@@ -9,16 +9,19 @@ export interface ButtonProps {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  /** Spoken instead of the label when the label alone is ambiguous, such as "Remove". */
+  accessibilityLabel?: string;
 }
 
 /** A pill-shaped text button for actions such as "Try again". */
-export function Button({ label, onPress, disabled = false }: ButtonProps) {
+export function Button({ label, onPress, disabled = false, accessibilityLabel }: ButtonProps) {
   const palette = usePalette();
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       style={({ pressed }) => [
         styles.button,
