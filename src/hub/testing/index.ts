@@ -20,6 +20,7 @@ import { createHubHooks } from '../hooks';
 import { orderSystemIds } from '../live-systems';
 import { createHubStore } from '../store';
 import { containersDouble } from './containers';
+import { storageHealthDouble } from './storage-health';
 import type {
   ActionResult,
   AddressCheck,
@@ -217,6 +218,7 @@ export function mockHubModule() {
   return {
     hub: hubDouble.hub,
     containers: containersDouble.api,
+    storageHealth: storageHealthDouble.api,
     MINIMUM_HUB_VERSION,
     ...mockAlertsExports(),
   };
@@ -224,3 +226,4 @@ export function mockHubModule() {
 
 export { containersDouble, testContainer, testContainerInfo } from './containers';
 export { alertsDouble, testAlert, testHistoryEntry, testQuietHours } from '../alerts/testing';
+export { storageHealthDouble, testDisk, testDiskAttribute, testPool } from './storage-health';

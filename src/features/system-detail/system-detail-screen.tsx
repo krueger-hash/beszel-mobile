@@ -17,6 +17,7 @@ import {
   type System,
   type SystemHistory,
 } from '@/hub';
+import { StorageSections } from '@/features/storage-health';
 import { seriesColors, space } from '@/theme/tokens';
 import { usePalette, useScheme } from '@/theme/use-palette';
 
@@ -232,7 +233,12 @@ export function SystemDetailScreen({ systemId, active = true, onBack }: SystemDe
           keyExtractor={(spec) => spec.key}
           renderItem={({ item }) => <ChartCard spec={item} range={range} />}
           ListHeaderComponent={header}
-          ListFooterComponent={<Facts system={system} />}
+          ListFooterComponent={
+            <View style={styles.gap}>
+              <StorageSections systemId={systemId} active={active} />
+              <Facts system={system} />
+            </View>
+          }
           contentContainerStyle={[styles.content, padding]}
           initialNumToRender={3}
           maxToRenderPerBatch={3}

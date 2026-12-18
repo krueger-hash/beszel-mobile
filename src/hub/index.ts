@@ -34,3 +34,6 @@ export type { Containers } from './containers';
 export type * from './containers-types';
 export * from './alerts';
 export type * from './alerts/types';
+export { storageHealth } from './storage-health-instance';
+export type { StorageHealth, StorageWatchOptions } from './storage-health';
+export type * from './storage-health-types';

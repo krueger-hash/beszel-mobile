@@ -36,6 +36,14 @@ A hub is a [PocketBase](https://pocketbase.io) server with extra routes. Checked
 - `systems.info` has deprecated fields too: `b` (MB/s, now `bb` in bytes) and `os` (now in `system_details`).
 - In stats, percentages and bytes live side by side with deprecated fields in GB or MB (`m`, `mu`, `s`, `ns` and others). Prefer the byte arrays (`mem`, `swap`, `b`) and fall back to the old fields: history from before 0.21.1 still has them.
 
+## Disks and storage pools
+
+- `smart_devices` holds one record per disk, `zfs_pools` one per storage pool (ZFS, and Btrfs with a `b:<uuid>` name and its label in `display_name`). Both are readable by the system's users, and both send live events; subscribe with the query `filter=system='<id>'`.
+- The hub fills them itself, by default once an hour (an agent can set another interval); a pool's health, name and `raw` also follow each agent report. `POST /api/beszel/smart/refresh` and `/api/beszel/zfs/refresh` make it ask the agent now; both refuse `readonly` users.
+- Disk fields: `state` is `PASSED`, `WARNING` (eMMC wear, degraded mdraid) or `FAILED`, sometimes empty; `hours` and `cycles` are 0 when the disk did not report them. Each of `attributes` has `n` name, `id`, `v` normalized, `w` worst, `t` threshold, `rv` raw number, `rs` raw text and `wf` when failed. The agent leaves out zeros, so a missing `v`, `w`, `t` or `id` may be a zero. NVMe `DataUnitsRead` and `DataUnitsWritten` count units of 512,000 bytes.
+- Pool fields: `health` as `zpool` says it; `status` is ZFS's advice for an unhealthy pool; `size`, `alloc` and `free` in bytes, physical device space when `raw` is true (then free is unknown); `scrub` `{state, progress, errors}`; `vdevs` `[{name, state, readErrs, writeErrs, checksumErrs}]`; `datasets` `[{name, used, avail, mount}]`; `details_updated` when those were last fetched. The web dashboard shows an online pool with device errors as needing attention.
+- The hub adds `alerts_history` entries on its own when a disk's state or a pool's health gets worse.
+
 ## Live updates
 
 PocketBase uses server-sent events. React Native has no `EventSource`, and the PocketBase SDK never notices a dropped `react-native-sse` connection, so `src/hub` speaks the protocol itself: wait for `PB_CONNECT`, then POST the subscriptions. Connections drop when the app goes to the background: on return, fetch everything once and then resubscribe.

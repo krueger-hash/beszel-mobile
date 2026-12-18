@@ -38,6 +38,21 @@ Containers started together, such as one Compose project. Only hubs newer than 0
 **Container details**:
 A container's info and logs, which the hub fetches from the agent on request. A hub can turn them off.
 
+**Disk**:
+A storage device of a system whose S.M.A.R.T. data the agent reports, such as `/dev/sda`. Agents also report eMMC storage and Linux software RAID arrays this way.
+_Avoid_: Drive, SMART device
+
+**Disk status**:
+A disk's own verdict on itself: passed, warning or failed. Failed shows as down, anything but passed as needing attention.
+_Avoid_: Disk health (health is a container's check)
+
+**Storage pool**:
+A ZFS pool or Btrfs filesystem spanning one or more disks, with its health, use, devices and datasets.
+_Avoid_: Zpool, volume, array
+
+**Pool health**:
+ZFS's word for the state of a storage pool or one of its devices: online, degraded, faulted, offline, unavailable, removed or suspended.
+
 **Live**:
 The app holds an open connection to the active hub and shows changes as they happen.
 _Avoid_: Online, synced
