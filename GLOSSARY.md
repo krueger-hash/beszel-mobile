@@ -35,6 +35,23 @@ The result of a container's own health check, said in words: healthy, unhealthy 
 **Stack**:
 Containers started together, such as one Compose project. Only hubs newer than 0.21.2 report it.
 
+**Network monitor**:
+A check that one system's agent runs against a target on a schedule, by ping (ICMP), TCP, HTTP(S) or DNS, measuring response time and packet loss. It is down when the last check got no answer, and paused when a person turned it off. Its kind is how it reaches the target.
+_Avoid_: Probe, uptime check, ping (for all kinds)
+
+**Target**:
+The address a network monitor checks, such as `https://shop.example.com` or `1.1.1.1`.
+
+**Response time**:
+How long a target took to answer one check.
+_Avoid_: Latency, ping time
+
+**Packet loss**:
+The share of checks in a period that got no answer.
+
+**Certificate expiry**:
+When the TLS certificate an HTTPS monitor last saw stops being valid. Expired or within 7 days it shows red, within 14 days amber, as on the web dashboard.
+
 **Container details**:
 A container's info and logs, which the hub fetches from the agent on request. A hub can turn them off.
 

@@ -4,7 +4,7 @@ import { useStore } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 
 import type { HubStore, HubState } from './store';
-import type { HubStatus, SavedHub, System, SystemCounts } from './types';
+import type { HubStatus, SavedHub, System, SystemCounts, SystemStatus } from './types';
 
 export interface HubHooks {
   useSavedHubs(): readonly SavedHub[];
@@ -20,6 +20,8 @@ export interface HubHooks {
   useSystemIds(): readonly string[];
   /** Name of every system by id, for search. Re-renders only when a name changes. */
   useSystemNames(): Readonly<Record<string, string>>;
+  /** Status of every system by id. Re-renders only when a status changes. */
+  useSystemStatuses(): Readonly<Record<string, SystemStatus>>;
   useSystem(systemId: string): System | undefined;
   /** Selects part of one system; re-renders only when that part changes (shallowly). */
   useSystem<T>(systemId: string, select: (system: System | undefined) => T): T;
@@ -56,6 +58,15 @@ export function createHubHooks(store: HubStore, now: () => number): HubHooks {
         const names: Record<string, string> = {};
         for (const id of s.systemIds) names[id] = s.systems[id]?.name ?? '';
         return names;
+      }),
+    useSystemStatuses: () =>
+      useHubState((s) => {
+        const statuses: Record<string, SystemStatus> = {};
+        for (const id of s.systemIds) {
+          const system = s.systems[id];
+          if (system) statuses[id] = system.status;
+        }
+        return statuses;
       }),
     useSystem: (<T>(systemId: string, select?: (system: System | undefined) => T) =>
       useHubState((s) =>

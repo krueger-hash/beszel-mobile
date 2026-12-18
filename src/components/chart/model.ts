@@ -31,6 +31,8 @@ export interface ChartModelInput {
   /** Fit the value axis to the data instead of starting it at zero. */
   yFit?: boolean;
   binary?: boolean;
+  /** Overrides the range's expected time between records. */
+  expectedInterval?: number;
   maxXTicks: number;
   maxYIntervals: number;
 }
@@ -60,7 +62,10 @@ export interface ChartModel {
  */
 export function chartModel(input: ChartModelInput): ChartModel | null {
   const { kind, times, series, range, plot } = input;
-  const { expectedInterval } = timeRangeInfo[range];
+  const expectedInterval = Math.max(
+    timeRangeInfo[range].expectedInterval,
+    input.expectedInterval ?? 0,
+  );
   const stacked = input.stacked && series.length > 1 ? stack(series) : null;
   const tops: readonly (readonly Value[])[] = stacked ? stacked.tops : series;
 

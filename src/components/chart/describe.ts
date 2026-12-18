@@ -25,6 +25,7 @@ export function describeChart({
   series,
   formatValue,
   span,
+  expectedInterval = 0,
 }: {
   title: string;
   range: TimeRange;
@@ -33,6 +34,8 @@ export function describeChart({
   formatValue: (value: number) => string;
   /** The time span shown; missing records at either end count as missing data. */
   span?: { start: number; end: number };
+  /** Overrides the range's expected time between records when longer. */
+  expectedInterval?: number;
 }): string {
   const head = `${title}, ${timeRangeInfo[range].spoken}`;
   const known = series.filter((s) => extent([s.values]) !== null);
@@ -46,7 +49,7 @@ export function describeChart({
   const gaps = hasGaps(
     times,
     series.map((s) => s.values),
-    timeRangeInfo[range].expectedInterval,
+    Math.max(timeRangeInfo[range].expectedInterval, expectedInterval),
     span,
   )
     ? ' Some data is missing.'

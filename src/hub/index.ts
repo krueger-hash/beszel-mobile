@@ -37,3 +37,6 @@ export type * from './alerts/types';
 export { storageHealth } from './storage-health-instance';
 export type { StorageHealth, StorageWatchOptions } from './storage-health';
 export type * from './storage-health-types';
+export { monitors } from './monitors-instance';
+export type { Monitors } from './monitors';
+export type * from './monitors-types';

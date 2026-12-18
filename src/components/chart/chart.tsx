@@ -67,6 +67,11 @@ export interface ChartProps {
   yMax?: number;
   /** Fit the value axis to the data instead of starting at zero, as for temperatures. */
   yFit?: boolean;
+  /**
+   * Longest expected time between two records, when it is longer than the range's: a monitor
+   * that checks every 5 minutes has one record per check in the last hour.
+   */
+  expectedInterval?: number;
   /** Values are bytes: the axis steps in round KB, MB, GB. */
   binary?: boolean;
   /**
@@ -173,6 +178,7 @@ function Chart(props: InternalProps) {
             yMax: props.yMax,
             yFit: props.yFit,
             binary: props.binary,
+            expectedInterval: props.expectedInterval,
             maxXTicks: Math.max(2, Math.floor(width / (tickLabelWidth + 16))),
             maxYIntervals: Math.max(
               1,
@@ -196,6 +202,7 @@ function Chart(props: InternalProps) {
       props.yMax,
       props.yFit,
       props.binary,
+      props.expectedInterval,
       tickLabelWidth,
       labelScale,
     ],
@@ -216,8 +223,26 @@ function Chart(props: InternalProps) {
   const description = useMemo(
     () =>
       props.accessibilityLabel ??
-      describeChart({ title, range, times, series, formatValue, span: { start, end } }),
-    [props.accessibilityLabel, title, range, times, series, formatValue, start, end],
+      describeChart({
+        title,
+        range,
+        times,
+        series,
+        formatValue,
+        span: { start, end },
+        expectedInterval: props.expectedInterval,
+      }),
+    [
+      props.accessibilityLabel,
+      title,
+      range,
+      times,
+      series,
+      formatValue,
+      start,
+      end,
+      props.expectedInterval,
+    ],
   );
 
   const onLayout = (event: LayoutChangeEvent) => {
@@ -248,6 +273,7 @@ function Chart(props: InternalProps) {
       accessibilityLabel={description}>
       {model && (
         <ChartBody
+          expectedInterval={props.expectedInterval}
           kind={props.kind}
           stacked={props.stacked}
           showYAxis={showYAxis}
@@ -349,6 +375,7 @@ function areaPath(runs: { top: Point[]; base: Point[] }[]): SkPath {
 }
 
 interface BodyProps {
+  expectedInterval?: number;
   kind: 'line' | 'bar';
   stacked: boolean;
   showYAxis: boolean;
@@ -372,6 +399,7 @@ const tick = () => {
 };
 
 function ChartBody({
+  expectedInterval = 0,
   kind,
   model,
   width,
@@ -437,7 +465,7 @@ function ChartBody({
 
   const scrubTime = useScrubTime();
   const { pointX, pointY, x } = model;
-  const maxDistance = timeRangeInfo[range].expectedInterval * 1.5;
+  const maxDistance = Math.max(timeRangeInfo[range].expectedInterval, expectedInterval) * 1.5;
   const index = useDerivedValue(() => {
     const time = scrubTime.get();
     if (time < 0) return -1;

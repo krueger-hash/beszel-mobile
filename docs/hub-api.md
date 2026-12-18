@@ -44,6 +44,17 @@ A hub is a [PocketBase](https://pocketbase.io) server with extra routes. Checked
 - Pool fields: `health` as `zpool` says it; `status` is ZFS's advice for an unhealthy pool; `size`, `alloc` and `free` in bytes, physical device space when `raw` is true (then free is unknown); `scrub` `{state, progress, errors}`; `vdevs` `[{name, state, readErrs, writeErrs, checksumErrs}]`; `datasets` `[{name, used, avail, mount}]`; `details_updated` when those were last fetched. The web dashboard shows an online pool with device errors as needing attention.
 - The hub adds `alerts_history` entries on its own when a disk's state or a pool's health gets worse.
 
+## Network monitors
+
+- `network_monitors` holds one record per monitor with its latest result; any user who can read its system can read it. Ask for `id,system,name,target,protocol,port,server,interval,skipTlsVerify,res,resMin1h,resMax1h,resAvg1h,loss1h,enabled,certInfo,created,updated`. `name` is not in 0.21.2.
+- `protocol` is `icmp`, `tcp`, `http` or `dns`; an `http` monitor is HTTPS when `target` starts with `https://`. `port` counts for TCP only, `server` for DNS only.
+- Response times (`res`, `res*1h`) are in microseconds. `res` is 0 when the last check got no answer, which the dashboard shows as down. `loss1h` is a percentage. `enabled: false` means paused.
+- `certInfo` is `{ expires, issuer }` for HTTPS targets, `expires` in ms. The dashboard colours it under 14 days and red under 7.
+- The hub saves results through PocketBase records, which send live events, only while someone subscribes to `network_monitors`; otherwise it writes the database directly. So subscribe to `network_monitors/*` while monitors are on screen.
+- History is in `network_monitor_stats`, one record per monitor and period: `monitor`, `type` (as in the table above), `total_count`, `success_count`, `res_sum`, `res_min`, `res_max`. Unlike other collections, `created` is a number in ms, so filter with `created > <ms>`. Average = `res_sum / success_count`, loss = `(total_count - success_count) / total_count`.
+- The dashboard shows a system's monitors on its page and every monitor on `/monitors`, opened from its menu. Its monitor sheet has no 1 minute range.
+- Targets can hold credentials (`https://user:pass@host/?token=`): the app saves them without userinfo, query or fragment.
+
 ## Live updates
 
 PocketBase uses server-sent events. React Native has no `EventSource`, and the PocketBase SDK never notices a dropped `react-native-sse` connection, so `src/hub` speaks the protocol itself: wait for `PB_CONNECT`, then POST the subscriptions. Connections drop when the app goes to the background: on return, fetch everything once and then resubscribe.

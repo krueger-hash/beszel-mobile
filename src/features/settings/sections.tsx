@@ -6,6 +6,10 @@ import Constants from 'expo-constants';
 import type { ComponentType } from 'react';
 
 import { ListRow } from '@/components/list-row';
+import {
+  MonitorsSettingsSection,
+  monitorsSettingsTitle,
+} from '@/features/monitors/settings-section';
 
 import { HubsSection } from './hubs-section';
 import { text } from './text';
@@ -28,5 +32,6 @@ function AboutSection() {
 
 export const settingsSections: readonly SettingsSection[] = [
   { key: 'hubs', title: text.hubsTitle, Component: HubsSection },
+  { key: 'monitors', title: monitorsSettingsTitle, Component: MonitorsSettingsSection },
   { key: 'about', title: text.aboutTitle, Component: AboutSection },
 ];

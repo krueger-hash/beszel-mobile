@@ -21,6 +21,7 @@ import { orderSystemIds } from '../live-systems';
 import { createHubStore } from '../store';
 import { containersDouble } from './containers';
 import { storageHealthDouble } from './storage-health';
+import { monitorsDouble } from './monitors';
 import type {
   ActionResult,
   AddressCheck,
@@ -219,6 +220,7 @@ export function mockHubModule() {
     hub: hubDouble.hub,
     containers: containersDouble.api,
     storageHealth: storageHealthDouble.api,
+    monitors: monitorsDouble.api,
     MINIMUM_HUB_VERSION,
     ...mockAlertsExports(),
   };
@@ -227,3 +229,4 @@ export function mockHubModule() {
 export { containersDouble, testContainer, testContainerInfo } from './containers';
 export { alertsDouble, testAlert, testHistoryEntry, testQuietHours } from '../alerts/testing';
 export { storageHealthDouble, testDisk, testDiskAttribute, testPool } from './storage-health';
+export { monitorsDouble, testMonitor, testMonitorHistory } from './monitors';

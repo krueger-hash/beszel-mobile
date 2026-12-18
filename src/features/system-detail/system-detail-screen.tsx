@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/empty-state';
 import { ErrorState } from '@/components/error-state';
 import { ChartSkeleton, Skeleton } from '@/components/skeleton';
 import { StaleBanner } from '@/components/stale-banner';
+import { SystemMonitors } from '@/features/monitors';
 import { TimeRangePicker } from '@/components/time-range-picker';
 import { timeRanges, type TimeRange } from '@/components/time-range';
 import {
@@ -236,6 +237,7 @@ export function SystemDetailScreen({ systemId, active = true, onBack }: SystemDe
           ListFooterComponent={
             <View style={styles.gap}>
               <StorageSections systemId={systemId} active={active} />
+              <SystemMonitors systemId={systemId} active={active} />
               <Facts system={system} />
             </View>
           }
