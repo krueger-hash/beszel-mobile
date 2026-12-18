@@ -12,7 +12,7 @@ This is an independent project. It is not made or endorsed by the Beszel project
 
 ## Install
 
-Download the APK from the [latest release](https://github.com/krueger-hash/beszel-mobile/releases) and open it on your phone. Android asks you to allow installs from your browser or file manager first. The app works with hub 0.21 and newer.
+Download the APK from the [latest release](https://github.com/krueger-hash/beszel-mobile/releases) and open it on your phone. Android asks you to allow installs from your browser or file manager first. The APK is for 64-bit ARM (arm64-v8a) phones, which covers almost every phone from the last several years. The app works with hub 0.21 and newer.
 
 Each release also has a `.sha256` file. To check that the APK is the one that was built and signed here:
 

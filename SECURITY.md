@@ -10,7 +10,7 @@ Include what you found, the app and hub versions (Settings shows both), and the 
 
 ## In scope
 
-- The app: how it stores hub addresses, tokens and passwords, how it talks to a hub, and what it shows or logs.
+- The app: how it stores hub addresses and tokens, how it handles your password at sign-in, how it talks to a hub, and what it shows or logs.
 - The release workflow and the signed APKs on the releases page.
 
 Flaws in Beszel itself, the hub or the agent, belong to the [Beszel project](https://github.com/henrygd/beszel/security). The demo hub in `tools/demo-hub` is for local development only and uses public credentials on purpose.
