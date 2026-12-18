@@ -18,6 +18,7 @@ import type { Hub } from '../hub';
 import { createHubHooks } from '../hooks';
 import { orderSystemIds } from '../live-systems';
 import { createHubStore } from '../store';
+import { containersDouble } from './containers';
 import type {
   ActionResult,
   AddressCheck,
@@ -211,5 +212,7 @@ export const hubDouble = createHubDouble();
 
 /** The `@/hub` module, with the shared double as `hub`. */
 export function mockHubModule() {
-  return { hub: hubDouble.hub, MINIMUM_HUB_VERSION };
+  return { hub: hubDouble.hub, containers: containersDouble.api, MINIMUM_HUB_VERSION };
 }
+
+export { containersDouble, testContainer, testContainerInfo } from './containers';

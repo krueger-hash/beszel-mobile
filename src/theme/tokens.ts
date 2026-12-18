@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 /** Colours from the approved "Rings" design. Every colour in the app comes from here. */
 export interface Palette {
   background: string;
@@ -103,6 +105,8 @@ export const font = {
   medium: 'Rubik_500Medium',
   semibold: 'Rubik_600SemiBold',
   bold: 'Rubik_700Bold',
+  /** The phone's fixed-width font, for logs. */
+  mono: Platform.select({ ios: 'Menlo', default: 'monospace' }),
 } as const;
 
 /** Smallest touch target, in dp. */

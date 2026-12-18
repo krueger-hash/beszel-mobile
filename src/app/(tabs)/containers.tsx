@@ -1,10 +1,5 @@
-import { AppText } from '@/components/app-text';
-import { Screen } from '@/components/screen';
+import { ContainersScreen } from '@/features/containers';
 
-export default function ContainersScreen() {
-  return (
-    <Screen title="Containers">
-      <AppText color="textMuted">Containers from your active hub will appear here.</AppText>
-    </Screen>
-  );
+export default function ContainersRoute() {
+  return <ContainersScreen />;
 }

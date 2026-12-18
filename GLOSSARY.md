@@ -29,6 +29,15 @@ _Avoid_: Client, daemon
 **Container**:
 A Docker or Podman container running on a system.
 
+**Health**:
+The result of a container's own health check, said in words: healthy, unhealthy or starting. Containers without a health check have none.
+
+**Stack**:
+Containers started together, such as one Compose project. Only hubs newer than 0.21.2 report it.
+
+**Container details**:
+A container's info and logs, which the hub fetches from the agent on request. A hub can turn them off.
+
 **Live**:
 The app holds an open connection to the active hub and shows changes as they happen.
 _Avoid_: Online, synced

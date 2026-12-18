@@ -46,6 +46,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           {/* Guarded so that a deep link needs a saved hub. */}
           <Stack.Screen name="system/[id]" />
+          <Stack.Screen name="container/[id]" />
           {/* Development only. Guarded so that a first run cannot open on it instead of sign-in. */}
           <Stack.Screen name="gallery" />
         </Stack.Protected>

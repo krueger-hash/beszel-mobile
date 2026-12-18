@@ -29,3 +29,6 @@ export type {
   HistoryRange,
   StatsPoint,
 } from './history-records';
+export { containers } from './containers-instance';
+export type { Containers } from './containers';
+export type * from './containers-types';

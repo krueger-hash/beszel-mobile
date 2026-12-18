@@ -91,9 +91,10 @@ export interface HubCore extends Hub {
   /** Authenticated request against the active hub. */
   request<T = unknown>(request: SessionRequest): Promise<RequestResult<T>>;
   getState(): HubState;
+  /** The hub module's key-value store. Keep a hub's data under its `hub.<id>.` prefix. */
+  readonly storage: KeyValueStore;
   /** Called after every store commit. */
   subscribe(listener: (state: HubState) => void): () => void;
-  readonly storage: KeyValueStore;
 }
 
 export function createHub(deps: HubDeps): HubCore {
@@ -375,8 +376,8 @@ export function createHub(deps: HubDeps): HubCore {
     },
 
     getState: () => store.getState(),
-    subscribe: (listener) => store.subscribe(listener),
     storage,
+    subscribe: (listener) => store.subscribe(listener),
 
     ...createHubHooks(store, deps.now),
   };
